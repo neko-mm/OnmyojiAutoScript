@@ -25,8 +25,9 @@ class TrueOrochiScheduler(Scheduler):
 class TrueOrochiConfig(BaseModel):
     find_true_orochi: bool = Field(default=True, description='find_true_orochi_help')
     current_success: int = Field(default=0, description='current_success_help')
+    current_success_week: str = Field(default='', description='current_success_week_help')
 
-    hide_fields = dynamic_hide('current_success')
+    hide_fields = dynamic_hide('current_success', 'current_success_week')
 
 class TrueOrochiSwitchSoulConf(SwitchSoulConfig):
     enable_switch_layer_soul: bool = Field(default=False, description='enable_switch_layer_soul_help')

@@ -16,17 +16,68 @@ from tasks.TrueOrochi.assets import TrueOrochiAssets
 
 class ScriptTask(OrochiScriptTask, TrueOrochiAssets):
 
+    WEEKLY_MAX_SUCCESS = 2
+
     def _default_detect_categories(self) -> set[str]:
         categories = super()._default_detect_categories()
         categories.add("orochi")
         return categories
 
-    def run(self):
+    @staticmethod
+    def _week_key(dt: datetime) -> str:
+        iso_year, iso_week, _ = dt.isocalendar()
+        return f'{iso_year}-W{iso_week:02d}'
+
+    def _now(self) -> datetime:
+        return datetime.now()
+
+    def _next_week_start(self, now: datetime) -> datetime:
+        """计算下周一的调度时间，避免打满次数后在本周内空转。"""
+        days_until_monday = 7 - now.weekday()
+        next_monday = now.date() + timedelta(days=days_until_monday)
+        scheduler = self.config.true_orochi.scheduler
+        run_time = getattr(scheduler, 'server_update', time(hour=9))
+        if run_time == time(hour=9):
+            run_time = time(hour=0, minute=5, second=0)
+        return datetime.combine(next_monday, run_time)
+
+    def _sync_weekly_progress(self, now: datetime | None = None) -> bool:
+        """按当前 ISO 周校验并重置真蛇周次数，避免跨周后沿用上周满次记录。"""
+        now = now or self._now()
         conf = self.config.true_orochi.true_orochi_config
-        if conf.current_success >= 2:
-            # 超过两次就说明这周打完了没有必要再打了
-            logger.warning('This week is full')
-            self.check_times(True)
+        current_week = self._week_key(now)
+        recorded_week = (getattr(conf, 'current_success_week', '') or '').strip()
+
+        if recorded_week == current_week:
+            return False
+
+        if recorded_week:
+            if conf.current_success != 0:
+                logger.info(
+                    f'真蛇已跨周（{recorded_week} → {current_week}），重置本周成功次数：{conf.current_success} → 0'
+                )
+            conf.current_success = 0
+            conf.current_success_week = current_week
+            self.config.save()
+            return True
+
+        # 兼容旧配置（尚无 current_success_week）：若存在非零次数，无法确认是否属于本周，重置为 0 以免跨周误跳过。
+        if conf.current_success > 0:
+            logger.info(
+                f'旧配置缺少真蛇周记录且次数为 {conf.current_success}，重置为 0 并记入当前周 {current_week}'
+            )
+            conf.current_success = 0
+        conf.current_success_week = current_week
+        self.config.save()
+        return True
+
+    def run(self):
+        self._sync_weekly_progress()
+        conf = self.config.true_orochi.true_orochi_config
+        if conf.current_success >= self.WEEKLY_MAX_SUCCESS:
+            # 本周已打满 2 次，不再进图，直接延后到下周一
+            logger.warning(f'本周真蛇已打满 {self.WEEKLY_MAX_SUCCESS} 次，跳过本次执行')
+            self.check_times(battle=False)
             raise TaskEnd('TrueOrochi')
         self.goto_page(page_orochi)
         battle = self.check_true_orochi(True)
@@ -47,11 +98,12 @@ class ScriptTask(OrochiScriptTask, TrueOrochiAssets):
         self.run_true_orochi_battle()
         self.check_times(True)
 
-        self.goto_page(page_orochi)
-        if conf.current_success < 2 and self.check_true_orochi(True):
-            logger.info('Find another true orochi entry, continue')
-            self.run_true_orochi_battle()
-            self.check_times(True)
+        if conf.current_success < self.WEEKLY_MAX_SUCCESS:
+            self.goto_page(page_orochi)
+            if self.check_true_orochi(True):
+                logger.info('Find another true orochi entry, continue')
+                self.run_true_orochi_battle()
+                self.check_times(True)
 
         self.goto_page(page_main)
         raise TaskEnd('TrueOrochi')
@@ -86,6 +138,7 @@ class ScriptTask(OrochiScriptTask, TrueOrochiAssets):
                     continue
                 logger.info(f'真蛇进度：当前 {current}，已成功 {current_success}，总计 {total}')
                 conf.current_success = current_success
+                conf.current_success_week = self._week_key(self._now())
                 self.config.save()
                 continue
             if self.appear_then_click(self.I_FIND_TS, interval=1):
@@ -181,30 +234,36 @@ class ScriptTask(OrochiScriptTask, TrueOrochiAssets):
             self.screenshot()
         return self.appear(self.I_FIND_TS)
 
-    def check_times(self, battle: bool):
+    def check_times(self, battle: bool, now: datetime | None = None):
         """
-        后续的次数和时间设置
-        :param battle:
-        :param current_success: 这周的成功次数
+        后续的次数和时间设置。
+        保留本周实际成功次数与 ISO 周标识，避免周内被御魂发现真蛇误唤醒多打；
+        跨周时由 run() 入口自动清零，满 2 次后直接调度到下周一。
+        :param battle: 本次是否成功完成一场真蛇战斗
+        :param now: 可选当前时间（便于测试注入）
         :return:
         """
-        now = datetime.now()
-        now_year, now_week_number, now_weekday = now.isocalendar()
+        now = now or self._now()
+        conf = self.config.true_orochi.true_orochi_config
+        current_week = self._week_key(now)
+        conf.current_success_week = current_week
+
+        if battle:
+            conf.current_success = min(self.WEEKLY_MAX_SUCCESS, conf.current_success + 1)
+            logger.info(f'真蛇本周成功次数更新为 {conf.current_success}/{self.WEEKLY_MAX_SUCCESS}（{current_week}）')
+
+        self.config.save()
+
+        if conf.current_success >= self.WEEKLY_MAX_SUCCESS:
+            next_run = self._next_week_start(now)
+            logger.info(f'本周真蛇已打满 {self.WEEKLY_MAX_SUCCESS} 次，下次运行安排到下周一：{next_run}')
+            self.set_next_run(task='TrueOrochi', server=False, target=next_run)
+            return
+
         if battle:
             next_run = now + self.config.true_orochi.scheduler.success_interval
         else:
             next_run = now + self.config.true_orochi.scheduler.failure_interval
-        next_run_year, next_run_week_number, next_run_weekday = next_run.isocalendar()
-        # 如果下次运行的时间是下一周，那么就重置成功次数
-        if now_week_number != next_run_week_number:
-            logger.info('Reset current_success')
-            self.config.true_orochi.true_orochi_config.current_success = 0
-        else:
-            # 如果不是下一周且战斗成功那么就加一
-            logger.info('Add current_success by 1')
-            self.config.true_orochi.true_orochi_config.current_success += 1 if battle else 0
-            self.config.true_orochi.true_orochi_config.current_success = min(2, self.config.true_orochi.true_orochi_config.current_success)
-        self.config.save()
         self.set_next_run(task='TrueOrochi', target=next_run)
 
 
