@@ -75,6 +75,7 @@ class CourtyardTask:
     I_DAILY_SIGN_RESULT_CLOSE = 'sign_result_close'
     C_DAILY_SIGN_CLOSE = 'sign_close_area'
     I_COURTYARD_CLAIM_SUCCESS = 'claim_success'
+    I_COURTYARD_CLAIM_SUCCESS_CLEAR = 'claim_success_clear'
     C_COURTYARD_CLAIM_CLOSE = 'claim_close_area'
 
     def __init__(self, fox=True, sign=True, has_choice=True):
@@ -95,6 +96,7 @@ class CourtyardTask:
         self.sign_has_close_button = False
         self.result_stuck = False
         self.receipt_stuck = False
+        self.clear_receipt_only = False
         self.receipt_goes_main = False
         self.device = SimpleNamespace(image=Frame(self))
         self.config = SimpleNamespace(daily_trifles=SimpleNamespace(
@@ -137,7 +139,9 @@ class CourtyardTask:
         if target == 'sign_result_close':
             return self.state == 'result' and self.sign_has_close_button
         if target == 'claim_success':
-            return self.auto_sign and self.state in ('result', 'receipt')
+            return not self.clear_receipt_only and self.auto_sign and self.state in ('result', 'receipt')
+        if target == 'claim_success_clear':
+            return self.clear_receipt_only and self.state == 'receipt'
         return (target, self.state) in (('confirm', 'confirm'), ('draw_sign', 'drum'), ('close', 'result'))
 
     def appear_then_click(self, target, interval=None, action=None):
@@ -156,7 +160,7 @@ class CourtyardTask:
             self.state, self.sign = 'main', False
         elif target == 'sign_result' and not self.sign_has_close_button and not self.result_stuck:
             self.state, self.sign = ('receipt' if self.auto_sign else 'main'), False
-        elif target == 'claim_success' and not self.receipt_stuck:
+        elif target in ('claim_success', 'claim_success_clear') and not self.receipt_stuck:
             self.state, self.enabled = ('main' if self.receipt_goes_main else 'daily'), False
         return True
 
@@ -231,6 +235,14 @@ class CourtyardSoulChoiceTest(unittest.TestCase):
         task.auto_sign = task.receipt_goes_main = True
         task.run_courtyard_affairs()
         self.assertEqual(task.state, 'main')
+        self.assertIsNotNone(task.config.daily_trifles.done_record.courtyard_affairs_dt)
+
+    def test_uncovered_receipt_closes_after_sign_when_old_template_does_not_match(self):
+        task = CourtyardTask()
+        task.auto_sign = task.sign_has_close_button = task.clear_receipt_only = True
+        task.run_courtyard_affairs()
+        self.assertLess(task.actions.index(('click', 'sign_result_close')),
+                        task.actions.index(('click', 'claim_success_clear')))
         self.assertIsNotNone(task.config.daily_trifles.done_record.courtyard_affairs_dt)
 
     def test_covered_claim_success_is_not_clicked_before_the_sign_result(self):

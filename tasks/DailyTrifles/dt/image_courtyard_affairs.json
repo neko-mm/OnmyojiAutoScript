@@ -18,6 +18,15 @@
     "description": "每日一签结果页累计奖励标志"
   },
   {
+    "itemName": "courtyard_claim_success_clear",
+    "imageName": "dt_courtyard_claim_success_clear.png",
+    "roiFront": "302,31,184,48",
+    "roiBack": "280,10,225,85",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "无遮挡的庭院事务领取成功标题"
+  },
+  {
     "itemName": "courtyard_claim_success",
     "imageName": "dt_courtyard_claim_success.png",
     "roiFront": "301,22,181,58",

@@ -34,6 +34,8 @@ class DailyTriflesAssets:
 	I_DAILY_SIGN_RESULT_CLOSE = RuleImage(roi_front=(853,90,35,35), roi_back=(834,73,79,70), threshold=0.8, method="Template matching", file="./tasks/DailyTrifles/dt/dt_daily_sign_result_close.png")
 	# 每日一签结果页累计奖励标志
 	I_DAILY_SIGN_RESULT = RuleImage(roi_front=(472,491,104,29), roi_back=(455,477,145,60), threshold=0.9, method="Template matching", file="./tasks/DailyTrifles/dt/dt_daily_sign_result.png")
+	# 无遮挡的庭院事务领取成功标题
+	I_COURTYARD_CLAIM_SUCCESS_CLEAR = RuleImage(roi_front=(302,31,184,48), roi_back=(280,10,225,85), threshold=0.9, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_claim_success_clear.png")
 	# 庭院事务领取成功标题
 	I_COURTYARD_CLAIM_SUCCESS = RuleImage(roi_front=(301,22,181,58), roi_back=(280,10,220,85), threshold=0.9, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_claim_success.png")
 	# 请选择获得的六星御魂标题

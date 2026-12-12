@@ -539,11 +539,13 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
             if self._handle_daily_sign_popup():
                 clear_frames = 0
                 continue
-            if self.appear(self.I_COURTYARD_CLAIM_SUCCESS):
+            receipt = next((marker for marker in (self.I_COURTYARD_CLAIM_SUCCESS_CLEAR,
+                                                  self.I_COURTYARD_CLAIM_SUCCESS)
+                            if self.appear(marker)), None)
+            if receipt is not None:
                 receipt_seen = True
                 clear_frames = 0
-                if self.appear_then_click(self.I_COURTYARD_CLAIM_SUCCESS,
-                                          action=self.C_COURTYARD_CLAIM_CLOSE, interval=1.5):
+                if self.appear_then_click(receipt, action=self.C_COURTYARD_CLAIM_CLOSE, interval=1.5):
                     logger.info('庭院事务：关闭领取成功页面')
                 continue
             if self.ui_reward_appear_click():
