@@ -538,6 +538,13 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
         # 标题出现时即拦截下层操作，等关闭按钮显示或弹窗消失。
         return True
 
+    def _handle_courtyard_wanhua_open(self):
+        if not self.appear(self.I_COURTYARD_WANHUA_OPEN_TITLE):
+            return False
+        if self.appear_then_click(self.I_COURTYARD_WANHUA_SKIP, interval=2):
+            logger.info('庭院事务：点击「跳过」拆开万华牌，等待开牌结果')
+        return True
+
     def _complete_courtyard_affairs(self):
         reference = self._background_brightness()
         timeout = Timer(30).start()
@@ -546,6 +553,9 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
         self._courtyard_soul_pending = False
         while not timeout.reached():
             self.screenshot()
+            if self._handle_courtyard_wanhua_open():
+                clear_frames = 0
+                continue
             if self._handle_courtyard_wanhua_popup():
                 courtyard_reward_seen = True
                 clear_frames = 0

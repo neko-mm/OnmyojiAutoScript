@@ -30,6 +30,10 @@ class DailyTriflesAssets:
 
 
 	# Image Rule Assets
+	# 万华牌拆包页面标题的「开启」字样
+	I_COURTYARD_WANHUA_OPEN_TITLE = RuleImage(roi_front=(504,30,108,61), roi_back=(489,18,138,87), threshold=0.85, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_open_title.png")
+	# 万华牌拆包页右上角跳过按钮
+	I_COURTYARD_WANHUA_SKIP = RuleImage(roi_front=(1172,39,52,24), roi_back=(1154,27,87,52), threshold=0.85, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_skip.png")
 	# 自动开启随机万华牌已勾选
 	I_COURTYARD_WANHUA_CHECKED = RuleImage(roi_front=(532,686,20,20), roi_back=(525,679,34,34), threshold=0.85, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_checked.png")
 	# 自动开启随机万华牌未勾选

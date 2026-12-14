@@ -1,5 +1,23 @@
 [
   {
+    "itemName": "courtyard_wanhua_open_title",
+    "imageName": "dt_courtyard_wanhua_open_title.png",
+    "roiFront": "504,30,108,61",
+    "roiBack": "489,18,138,87",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "万华牌拆包页面标题的「开启」字样"
+  },
+  {
+    "itemName": "courtyard_wanhua_skip",
+    "imageName": "dt_courtyard_wanhua_skip.png",
+    "roiFront": "1172,39,52,24",
+    "roiBack": "1154,27,87,52",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "万华牌拆包页右上角跳过按钮"
+  },
+  {
     "itemName": "courtyard_wanhua_checked",
     "imageName": "dt_courtyard_wanhua_checked.png",
     "roiFront": "532,686,20,20",
