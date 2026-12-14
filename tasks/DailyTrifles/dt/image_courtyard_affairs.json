@@ -1,5 +1,23 @@
 [
   {
+    "itemName": "courtyard_wanhua_checked",
+    "imageName": "dt_courtyard_wanhua_checked.png",
+    "roiFront": "532,686,20,20",
+    "roiBack": "525,679,34,34",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "自动开启随机万华牌已勾选"
+  },
+  {
+    "itemName": "courtyard_wanhua_unchecked",
+    "imageName": "dt_courtyard_wanhua_unchecked.png",
+    "roiFront": "532,686,20,20",
+    "roiBack": "525,679,34,34",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "自动开启随机万华牌未勾选"
+  },
+  {
     "itemName": "courtyard_wanhua_title",
     "imageName": "dt_courtyard_wanhua_title.png",
     "roiFront": "502,30,276,60",

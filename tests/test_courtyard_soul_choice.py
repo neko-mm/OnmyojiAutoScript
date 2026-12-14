@@ -79,6 +79,8 @@ class CourtyardTask:
     C_COURTYARD_CLAIM_CLOSE = 'claim_close_area'
     I_COURTYARD_WANHUA_TITLE = 'wanhua_title'
     I_COURTYARD_WANHUA_CLOSE = 'wanhua_close'
+    I_COURTYARD_WANHUA_CHECKED = 'wanhua_checked'
+    I_COURTYARD_WANHUA_UNCHECKED = 'wanhua_unchecked'
 
     def __init__(self, fox=True, sign=True, has_choice=True):
         self.fox, self.sign, self.has_choice = fox, sign, has_choice
@@ -103,6 +105,7 @@ class CourtyardTask:
         self.wanhua_after_sign = False
         self.wanhua_title = True
         self.wanhua_close = True
+        self.wanhua_checkbox = 'checked'
         self.wanhua_goes_main = False
         self.device = SimpleNamespace(image=Frame(self))
         self.config = SimpleNamespace(daily_trifles=SimpleNamespace(
@@ -151,6 +154,8 @@ class CourtyardTask:
         if target in ('wanhua_title', 'wanhua_close'):
             return self.state == 'wanhua' and (self.wanhua_title if target == 'wanhua_title'
                                                else self.wanhua_close)
+        if target in ('wanhua_checked', 'wanhua_unchecked'):
+            return self.state == 'wanhua' and target == f'wanhua_{self.wanhua_checkbox}'
         return (target, self.state) in (('confirm', 'confirm'), ('draw_sign', 'drum'), ('close', 'result'))
 
     def appear_then_click(self, target, interval=None, action=None):
@@ -173,6 +178,8 @@ class CourtyardTask:
             self.state, self.enabled = ('main' if self.receipt_goes_main else 'daily'), False
         elif target == 'wanhua_close':
             self.state = 'main' if self.wanhua_goes_main else 'receipt'
+        elif target == 'wanhua_unchecked':
+            self.wanhua_checkbox = 'pending'
         return True
 
     def click(self, target, interval=None):
@@ -204,6 +211,17 @@ class CourtyardTask:
 
 
 class CourtyardSoulChoiceTest(unittest.TestCase):
+    def test_wanhua_checks_empty_box_then_waits_for_blue_check_before_closing(self):
+        task = CourtyardTask()
+        task.state, task.wanhua_checkbox = 'wanhua', 'unchecked'
+        self.assertTrue(task._handle_courtyard_wanhua_popup())
+        self.assertEqual(task.actions, [('click', 'wanhua_unchecked')])
+        self.assertTrue(task._handle_courtyard_wanhua_popup())
+        self.assertEqual(task.actions, [('click', 'wanhua_unchecked')])
+        task.wanhua_checkbox = 'checked'
+        self.assertTrue(task._handle_courtyard_wanhua_popup())
+        self.assertEqual(task.actions, [('click', 'wanhua_unchecked'), ('click', 'wanhua_close')])
+
     def test_wanhua_after_sign_closes_before_underlying_receipt(self):
         task = CourtyardTask()
         task.auto_sign = task.sign_has_close_button = task.wanhua_after_sign = True

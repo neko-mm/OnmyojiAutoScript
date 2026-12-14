@@ -528,8 +528,13 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
     def _handle_courtyard_wanhua_popup(self):
         if not self.appear(self.I_COURTYARD_WANHUA_TITLE):
             return False
+        if not self.appear(self.I_COURTYARD_WANHUA_CHECKED):
+            # 蓝勾暂时没识别到不等于未勾选，只有明确识别出空圆圈才点。
+            if self.appear_then_click(self.I_COURTYARD_WANHUA_UNCHECKED, interval=2):
+                logger.info('庭院事务：点击开启自动拆万华牌，等待确认勾选')
+            return True
         if self.appear_then_click(self.I_COURTYARD_WANHUA_CLOSE, interval=1.5):
-            logger.info('庭院事务：点击关闭万华牌奖励弹窗')
+            logger.info('庭院事务：自动拆万华牌已开启，点击关闭奖励弹窗')
         # 标题出现时即拦截下层操作，等关闭按钮显示或弹窗消失。
         return True
 

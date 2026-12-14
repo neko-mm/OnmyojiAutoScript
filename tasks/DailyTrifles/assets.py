@@ -30,6 +30,10 @@ class DailyTriflesAssets:
 
 
 	# Image Rule Assets
+	# 自动开启随机万华牌已勾选
+	I_COURTYARD_WANHUA_CHECKED = RuleImage(roi_front=(532,686,20,20), roi_back=(525,679,34,34), threshold=0.85, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_checked.png")
+	# 自动开启随机万华牌未勾选
+	I_COURTYARD_WANHUA_UNCHECKED = RuleImage(roi_front=(532,686,20,20), roi_back=(525,679,34,34), threshold=0.9, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_unchecked.png")
 	# 获得万华牌奖励弹窗标题
 	I_COURTYARD_WANHUA_TITLE = RuleImage(roi_front=(502,30,276,60), roi_back=(482,18,316,85), threshold=0.85, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_title.png")
 	# 万华牌奖励弹窗右上角关闭按钮
