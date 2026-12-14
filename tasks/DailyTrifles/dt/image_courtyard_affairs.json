@@ -1,5 +1,23 @@
 [
   {
+    "itemName": "courtyard_wanhua_title",
+    "imageName": "dt_courtyard_wanhua_title.png",
+    "roiFront": "502,30,276,60",
+    "roiBack": "482,18,316,85",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "获得万华牌奖励弹窗标题"
+  },
+  {
+    "itemName": "courtyard_wanhua_close",
+    "imageName": "dt_courtyard_wanhua_close.png",
+    "roiFront": "1164,48,36,35",
+    "roiBack": "1146,32,72,69",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "万华牌奖励弹窗右上角关闭按钮"
+  },
+  {
     "itemName": "daily_sign_result_close",
     "imageName": "dt_daily_sign_result_close.png",
     "roiFront": "853,90,35,35",

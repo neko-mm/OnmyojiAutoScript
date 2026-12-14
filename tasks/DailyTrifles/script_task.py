@@ -525,14 +525,26 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
             return True
         return False
 
+    def _handle_courtyard_wanhua_popup(self):
+        if not self.appear(self.I_COURTYARD_WANHUA_TITLE):
+            return False
+        if self.appear_then_click(self.I_COURTYARD_WANHUA_CLOSE, interval=1.5):
+            logger.info('庭院事务：点击关闭万华牌奖励弹窗')
+        # 标题出现时即拦截下层操作，等关闭按钮显示或弹窗消失。
+        return True
+
     def _complete_courtyard_affairs(self):
         reference = self._background_brightness()
         timeout = Timer(30).start()
         clear_frames = 0
-        receipt_seen = False
+        courtyard_reward_seen = False
         self._courtyard_soul_pending = False
         while not timeout.reached():
             self.screenshot()
+            if self._handle_courtyard_wanhua_popup():
+                courtyard_reward_seen = True
+                clear_frames = 0
+                continue
             if self._handle_courtyard_soul_choice():
                 clear_frames = 0
                 continue
@@ -543,7 +555,7 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
                                                   self.I_COURTYARD_CLAIM_SUCCESS)
                             if self.appear(marker)), None)
             if receipt is not None:
-                receipt_seen = True
+                courtyard_reward_seen = True
                 clear_frames = 0
                 if self.appear_then_click(receipt, action=self.C_COURTYARD_CLAIM_CLOSE, interval=1.5):
                     logger.info('庭院事务：关闭领取成功页面')
@@ -559,7 +571,7 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
             if not self._background_is_clear(reference):
                 clear_frames = 0
                 continue
-            if receipt_seen and self.get_current_page() == page_main:
+            if courtyard_reward_seen and self.get_current_page() == page_main:
                 clear_frames += 1
                 if clear_frames >= 2:
                     logger.info('庭院事务领奖成功，确认返回庭院')

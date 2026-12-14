@@ -30,6 +30,10 @@ class DailyTriflesAssets:
 
 
 	# Image Rule Assets
+	# 获得万华牌奖励弹窗标题
+	I_COURTYARD_WANHUA_TITLE = RuleImage(roi_front=(502,30,276,60), roi_back=(482,18,316,85), threshold=0.85, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_title.png")
+	# 万华牌奖励弹窗右上角关闭按钮
+	I_COURTYARD_WANHUA_CLOSE = RuleImage(roi_front=(1164,48,36,35), roi_back=(1146,32,72,69), threshold=0.8, method="Template matching", file="./tasks/DailyTrifles/dt/dt_courtyard_wanhua_close.png")
 	# 每日一签签文关闭按钮
 	I_DAILY_SIGN_RESULT_CLOSE = RuleImage(roi_front=(853,90,35,35), roi_back=(834,73,79,70), threshold=0.8, method="Template matching", file="./tasks/DailyTrifles/dt/dt_daily_sign_result_close.png")
 	# 每日一签结果页累计奖励标志

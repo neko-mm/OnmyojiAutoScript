@@ -36,7 +36,7 @@ def load_methods():
     path = ROOT / 'tasks/DailyTrifles/script_task.py'
     cls = next(n for n in ast.parse(path.read_text()).body if isinstance(n, ast.ClassDef))
     names = ('run_courtyard_affairs', '_handle_courtyard_soul_choice',
-             '_complete_courtyard_affairs', '_finish_fox_daily_sign',
+             '_complete_courtyard_affairs', '_finish_fox_daily_sign', '_handle_courtyard_wanhua_popup',
              '_handle_daily_sign_popup', '_background_brightness', '_background_is_clear')
     methods = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in names]
     scope = dict(Timer=Timer, datetime=datetime, GamePageUnknownError=UnknownPage,
@@ -77,6 +77,8 @@ class CourtyardTask:
     I_COURTYARD_CLAIM_SUCCESS = 'claim_success'
     I_COURTYARD_CLAIM_SUCCESS_CLEAR = 'claim_success_clear'
     C_COURTYARD_CLAIM_CLOSE = 'claim_close_area'
+    I_COURTYARD_WANHUA_TITLE = 'wanhua_title'
+    I_COURTYARD_WANHUA_CLOSE = 'wanhua_close'
 
     def __init__(self, fox=True, sign=True, has_choice=True):
         self.fox, self.sign, self.has_choice = fox, sign, has_choice
@@ -98,6 +100,10 @@ class CourtyardTask:
         self.receipt_stuck = False
         self.clear_receipt_only = False
         self.receipt_goes_main = False
+        self.wanhua_after_sign = False
+        self.wanhua_title = True
+        self.wanhua_close = True
+        self.wanhua_goes_main = False
         self.device = SimpleNamespace(image=Frame(self))
         self.config = SimpleNamespace(daily_trifles=SimpleNamespace(
             done_record=SimpleNamespace(courtyard_affairs_dt=None)))
@@ -141,7 +147,10 @@ class CourtyardTask:
         if target == 'claim_success':
             return not self.clear_receipt_only and self.auto_sign and self.state in ('result', 'receipt')
         if target == 'claim_success_clear':
-            return self.clear_receipt_only and self.state == 'receipt'
+            return self.clear_receipt_only and self.state in ('receipt', 'wanhua')
+        if target in ('wanhua_title', 'wanhua_close'):
+            return self.state == 'wanhua' and (self.wanhua_title if target == 'wanhua_title'
+                                               else self.wanhua_close)
         return (target, self.state) in (('confirm', 'confirm'), ('draw_sign', 'drum'), ('close', 'result'))
 
     def appear_then_click(self, target, interval=None, action=None):
@@ -162,13 +171,16 @@ class CourtyardTask:
             self.state, self.sign = ('receipt' if self.auto_sign else 'main'), False
         elif target in ('claim_success', 'claim_success_clear') and not self.receipt_stuck:
             self.state, self.enabled = ('main' if self.receipt_goes_main else 'daily'), False
+        elif target == 'wanhua_close':
+            self.state = 'main' if self.wanhua_goes_main else 'receipt'
         return True
 
     def click(self, target, interval=None):
         if target == 'sign_result_close':
             self.actions.append(('click', target))
             if not self.result_stuck:
-                self.state, self.sign = ('receipt' if self.auto_sign else 'main'), False
+                self.state, self.sign = ('wanhua' if self.wanhua_after_sign else
+                                         'receipt' if self.auto_sign else 'main'), False
             return True
         if not self.allow_choice:
             return False
@@ -192,6 +204,38 @@ class CourtyardTask:
 
 
 class CourtyardSoulChoiceTest(unittest.TestCase):
+    def test_wanhua_after_sign_closes_before_underlying_receipt(self):
+        task = CourtyardTask()
+        task.auto_sign = task.sign_has_close_button = task.wanhua_after_sign = True
+        task.clear_receipt_only = True
+        task.run_courtyard_affairs()
+        clicks = [target for kind, target in task.actions if kind == 'click']
+        self.assertEqual(clicks, ['one_complete', 'choose2', 'sign_result_close',
+                                  'wanhua_close', 'claim_success_clear'])
+        self.assertIsNotNone(task.config.daily_trifles.done_record.courtyard_affairs_dt)
+
+    def test_wanhua_without_close_blocks_underlying_receipt_until_timeout(self):
+        task = CourtyardTask()
+        task.state, task.wanhua_close, task.clear_receipt_only = 'wanhua', False, True
+        with self.assertRaises(UnknownPage):
+            task._complete_courtyard_affairs()
+        self.assertEqual(task.actions, [])
+
+    def test_wanhua_can_return_directly_to_main_without_a_receipt(self):
+        task = CourtyardTask()
+        task.auto_sign = task.sign_has_close_button = task.wanhua_after_sign = True
+        task.wanhua_goes_main = True
+        task.run_courtyard_affairs()
+        self.assertIn(('click', 'wanhua_close'), task.actions)
+        self.assertNotIn(('click', 'claim_success'), task.actions)
+        self.assertIsNotNone(task.config.daily_trifles.done_record.courtyard_affairs_dt)
+
+    def test_close_without_wanhua_title_is_not_clicked(self):
+        task = CourtyardTask()
+        task.state, task.wanhua_title = 'wanhua', False
+        self.assertFalse(task._handle_courtyard_wanhua_popup())
+        self.assertEqual(task.actions, [])
+
     def test_sign_close_button_takes_priority_when_empty_area_does_not_work(self):
         task = CourtyardTask()
         task.auto_sign = task.sign_has_close_button = True
@@ -346,7 +390,7 @@ class CourtyardSoulChoiceTest(unittest.TestCase):
         folder = ROOT / 'tasks/DailyTrifles/dt'
         rules = json.loads((folder / 'image_courtyard_affairs.json').read_text())
         for rule in rules:
-            if not (rule['itemName'].startswith('courtyard_soul_') or rule['itemName'] in
+            if not (rule['itemName'].startswith(('courtyard_soul_', 'courtyard_wanhua_')) or rule['itemName'] in
                     ('daily_sign_draw', 'daily_sign_result', 'daily_sign_result_close',
                      'courtyard_claim_success')):
                 continue
