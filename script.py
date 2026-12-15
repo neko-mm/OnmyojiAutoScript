@@ -133,6 +133,10 @@ class Script:
                 lines = lines[start - 2:]
                 lines = handle_sensitive_logs(lines)
             with open(f'{folder}/log.txt', 'w', encoding='utf-8') as f:
+                task = getattr(self.config, 'task', None)
+                command = getattr(task, 'command', None)
+                if command:
+                    f.write(f'Scheduler: Start task `{command}`\n')
                 f.writelines(lines)
 
     def init_server(self, port: int) -> int:
