@@ -279,5 +279,15 @@
   "min_fish_value": "斗鱼最低收益",
   "min_fish_value_help": "只蹭体力收益不低于此值的斗鱼卡（5星118-134，6星134-151），0为不限制",
   "save_touch_fish": "惠比寿的摸鱼行动",
-  "save_touch_fish_help": "默认使用全部存储按钮，主要目的是为了配合真蛇每周打一次即可获得俩次奖励(并不会节省体力)"
+  "save_touch_fish_help": "默认使用全部存储按钮，主要目的是为了配合真蛇每周打一次即可获得俩次奖励(并不会节省体力)",
+  "DraftDuel": "协同对弈",
+  "draft_duel_config": "协同对弈配置",
+  "match_mode": "匹配模式",
+  "match_wait_seconds": "单次匹配等待时间",
+  "round_count": "完成大轮数",
+  "draft_duel_match_mode_help": "单人直接匹配，队长先邀请队友",
+  "draft_duel_match_wait_seconds_help": "每次匹配等待秒数，超时最多尝试三次",
+  "draft_duel_round_count_help": "按大轮计数，每轮包含多个小局",
+  "cooperation_script": "协同脚本",
+  "cooperation_script_help": "填对方脚本配置名，留空关闭协同"
 }

@@ -23,7 +23,8 @@ class RuleImage:
     DEFAULT_MULTI_SCALE_RANGE = (0.6, 1.2)
     DEFAULT_MULTI_SCALE_STEP = 0.1
 
-    def __init__(self, roi_front: tuple, roi_back: tuple, method: str, threshold: float, file: str) -> None:
+    def __init__(self, roi_front: tuple, roi_back: tuple, method: str, threshold: float, file: str,
+                 profile: str = None) -> None:
         """
         初始化
         :param roi_front: 前置roi
@@ -37,6 +38,7 @@ class RuleImage:
         self._kp = None  #
         self._des = None
         self.method = method
+        self.profile = profile
 
         self.roi_front: list = list(roi_front)
         self.roi_back = roi_back
