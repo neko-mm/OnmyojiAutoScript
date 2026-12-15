@@ -18,6 +18,10 @@ from tasks.Component.GeneralBattle.assets import GeneralBattleAssets
 from module.logger import logger
 
 
+FIRST_INVITE_RETRY_SECONDS = 20
+CONTINUE_INVITE_RETRY_SECONDS = 30
+
+
 class FriendList(str, Enum):
     RECENT_FRIEND = 'recent_friend'
     GUILD_FRIEND = 'guild_friend'
@@ -43,6 +47,45 @@ class GeneralInvite(BaseTask, GeneralInviteAssets):
     timer_wait = None
     timer_emoji = None  # 等待期间如果没有操作的话，可能会导致长时间无响应报错
 
+    def _room_cooperation(self):
+        task = getattr(self, '_battle_cooperation_task', '')
+        runtime = getattr(self.config, 'cooperation_runtime', None)
+        if task == 'DraftDuel' and not self.config.draft_duel.invite_config.cooperation_script:
+            return runtime, task, ''
+        peer = runtime.peers.get(task, '') if runtime and task else ''
+        return runtime, task, peer
+
+    def screenshot(self):
+        runtime, task, peer = self._room_cooperation()
+        token = runtime.pending_room_check(task, peer) if peer else None
+        result = super().screenshot()
+        if token:
+            ready = self.is_in_room(False)
+            runtime.answer_room_check(task, peer, token, ready)
+            logger.info(f'Cooperation: room check requested by {peer}, in room: {ready}')
+        return result
+
+    def _cooperation_rooms_ready(self):
+        runtime, task, peer = self._room_cooperation()
+        if not peer:
+            return True
+        token = getattr(self, '_cooperation_room_token', None)
+        if token:
+            ready = runtime.room_check_result(task, peer, token)
+            if ready is None:
+                return False
+            self._cooperation_room_token = None
+            if ready:
+                logger.info(f'Cooperation: {peer} confirmed in team room, start challenge')
+                return True
+        self._cooperation_room_token = runtime.request_room_check(task, peer)
+        logger.info(f'Cooperation: ask {peer} to confirm team room before challenge')
+        return False
+
+    def prepare_battle_cooperation(self, task: str) -> None:
+        from module.cooperation import prepare_battle_cooperation
+        prepare_battle_cooperation(self, task)
+
     def run_invite(self, config: InviteConfig, is_first: bool = False) -> bool:
         """
         队长！！身份。。。在组队界面邀请好友（ 如果开启is_first） 等待队员进入开启挑战
@@ -57,12 +100,12 @@ class GeneralInvite(BaseTask, GeneralInviteAssets):
             return False
         if is_first:
             _ = self.room_type
-            self.timer_invite = Timer(20)
+            self.timer_invite = Timer(FIRST_INVITE_RETRY_SECONDS)
             self.timer_invite.start()
             self.ensure_room_type(len(config.friend_list.split('\n')))
             self.invite_friends(config)
         else:
-            self.timer_invite = Timer(30)
+            self.timer_invite = Timer(CONTINUE_INVITE_RETRY_SECONDS)
             self.timer_invite.start()
             self.timer_emoji = Timer(20)
             self.timer_emoji.start()
@@ -87,7 +130,7 @@ class GeneralInvite(BaseTask, GeneralInviteAssets):
                 self.appear_then_click(self.I_GI_EMOJI_2)
 
             # 点击挑战
-            if self.room_check_can_fire(config):
+            if self.room_check_can_fire(config) and self._cooperation_rooms_ready():
                 self.click_fire()
                 return True
             if self.timer_invite and self.timer_invite.reached():

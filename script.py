@@ -35,6 +35,7 @@ from module.server.i18n import I18n
 from module.image.rpc import ensure_image_server_ready
 from module.ocr.rpc import ensure_ocr_server_ready
 from module.script import ScriptRuntimeController, ScriptRuntimeDecision
+from module.cooperation import Cooperation, BATTLE_TASKS, prepare_task_cooperation
 from tasks.Restart.server_update import delay_pending_tasks_for_server_update, is_server_update_window
 from module.server.log_service import build_error_log_dir_name
 
@@ -314,6 +315,9 @@ class Script:
 
             time.sleep(5)
 
+            cooperation = self.__dict__.get('_cooperation')
+            if cooperation is not None and cooperation.requested():
+                return False
             if self.config.should_reload():
                 return False
 
@@ -357,7 +361,13 @@ class Script:
         :return:
         """
         while True:
+            cooperation = self.__dict__.get('_cooperation')
+            wake_task = cooperation.wake_next(self.config) if cooperation is not None else None
             task = self.config.get_next()
+            if wake_task and task.command != 'Restart':
+                matched_wake = next((t for t in self.config.pending_task if t.command == wake_task), None)
+                if matched_wake is not None:
+                    task = matched_wake
             now = datetime.now()
             antiban_wake = self.anti_ban_guard.wake_time(now, self.config.script.anti_ban)
             if antiban_wake is not None:
@@ -447,12 +457,19 @@ class Script:
 
         self._reset_task_runtime_outcome()
         try:
+            cooperation = self.__dict__.get('_cooperation')
+            self.config.cooperation_runtime = cooperation
+            if command in BATTLE_TASKS and command not in ('MetaDemon', 'MetaDemonTicket'):
+                prepare_task_cooperation(self.config, command)
             self.device.screenshot()
             module_name = 'script_task'
             module_path = str(Path.cwd() / 'tasks' / command / (module_name + '.py'))
             logger.info(f'module_path: {module_path}, module_name: {module_name}')
             task_module = load_module(module_name, module_path)
-            task_module.ScriptTask(config=self.config, device=self.device).run()
+            task_runner = task_module.ScriptTask(config=self.config, device=self.device)
+            if command in BATTLE_TASKS:
+                task_runner._battle_cooperation_prepared = True
+            task_runner.run()
         except Exception as e:
             return self._handle_task_exception(e, command)
         return False
@@ -466,6 +483,8 @@ class Script:
             logger.set_file_logger(self.config_name, do_cleanup=True)
         start_day = date.today()
         logger.info(f'开始运行任务调度：{self.config_name}')
+        self._cooperation = Cooperation(self.config_name)
+        self._cooperation.start()
         self.config.model.running_task = ''
         self.anti_ban_guard.reset()
 
@@ -520,8 +539,13 @@ class Script:
             self.device.click_record_clear()
             logger.hr(task, level=0)
             self.config.model.running_task = task
+            self._cooperation.publish(task)
             _task_start = datetime.now()
-            success = self.run(inflection.camelize(task))
+            try:
+                success = self.run(inflection.camelize(task))
+            finally:
+                self._cooperation.publish('')
+                self._cooperation.finish(task)
             self.config.model.running_task = ''
             logger.info(f'任务结束：{task_display_name}')
             self.is_first_task = False
