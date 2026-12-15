@@ -224,10 +224,14 @@ class GameUiAssets:
 	I_CHECK_DEMON_ENCOUNTER_2 = RuleImage(roi_front=(501,441,53,122), roi_back=(358,326,370,288), threshold=0.8, method="Template matching", file="./tasks/GameUi/page/page_check_demon_encounter_2.png")
 
 
+	# 阵容助手页
+	I_CHECK_LINEUP_HELPER = RuleImage(roi_front=(90,15,126,50), roi_back=(85,10,136,60), threshold=0.8, method="Template matching", profile="High", file="./tasks/GameUi/page_checks/page_check_lineup_helper.png")
+
 	# List Rule Assets
 	# 活动列表页图像列表 
 	L_ACT_LIST_IMG = RuleList(folder="./tasks/GameUi/page", direction="vertical", mode="image", roi_back=(140,105,53,479), size=(46, 78), 
 					 array=["climb_act"])
+
 
 
 	# List Rule Assets

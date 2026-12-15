@@ -19,6 +19,7 @@ from tasks.Chess.assets import ChessAssets
 from tasks.Component.Login.service import LoginService
 from tasks.DailyTrifles.assets import DailyTriflesAssets
 from tasks.GlobalGame.assets import GlobalGameAssets
+from tasks.BatchLineupCode.assets import BatchLineupCodeAssets
 from tasks.GameUi.assets import GameUiAssets
 from tasks.GameUi.matcher import any_of, all_of
 from tasks.GameUi.page_definition import Page
@@ -75,6 +76,28 @@ page_shikigami_records.add_enter_failure_hooks(conditional_action(condition=Game
 page_shikigami_records.add_enter_success_hooks(GlobalGameAssets.I_UI_CANCEL_SAMLL)
 page_shikigami_records.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_shikigami_records->page_main")
 page_main.connect(page_shikigami_records, GameUiAssets.I_MAIN_GOTO_SHIKIGAMI_RECORDS, key="page_main->page_shikigami_records")
+
+# 阵容助手可能从多个页面进入，黄色返回会回到实际来源页。
+page_lineup_helper = Page(
+    GameUiAssets.I_CHECK_LINEUP_HELPER,
+    category="global",
+    priority=90,
+)
+page_lineup_helper.add_enter_success_hooks(GlobalGameAssets.I_UI_CANCEL)
+page_lineup_helper.add_enter_failure_hooks(GlobalGameAssets.I_UI_CANCEL)
+
+
+def records_to_lineup(task):
+    """确认在式神录后点击顶部阵容助手入口。"""
+    if not task.appear(GameUiAssets.I_CHECK_RECORDS):
+        return False
+    return task.click(BatchLineupCodeAssets.I_RECORDS_TO_LINEUP, interval=1)
+
+
+page_shikigami_records.connect(
+    page_lineup_helper, records_to_lineup,
+    key="page_shikigami_records->page_lineup_helper",
+)
 
 page_onmyodo = Page(GameUiAssets.I_CHECK_ONMYODO, category="global")
 page_onmyodo.add_enter_failure_hooks(conditional_action(condition=GameUiAssets.I_CHECK_MAIN,

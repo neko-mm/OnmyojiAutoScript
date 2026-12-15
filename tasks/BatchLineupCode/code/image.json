@@ -1,0 +1,102 @@
+[
+  {
+    "itemName": "records_to_lineup",
+    "imageName": "code_records_to_lineup.png",
+    "roiFront": "332,9,29,32",
+    "roiBack": "272,0,184,60",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "式神录前往阵容助手"
+  },
+  {
+    "itemName": "lineup_to_code",
+    "imageName": "code_lineup_to_code.png",
+    "roiFront": "22,653,41,39",
+    "roiBack": "13,639,67,65",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "阵容码"
+  },
+  {
+    "itemName": "check_import",
+    "imageName": "code_check_import.png",
+    "roiFront": "558,166,158,32",
+    "roiBack": "523,147,223,57",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "导入阵容"
+  },
+  {
+    "itemName": "lineup_code_none",
+    "imageName": "code_lineup_code_none.png",
+    "roiFront": "635,219,128,30",
+    "roiBack": "585,204,232,60",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "无阵容码"
+  },
+  {
+    "itemName": "lineup_code_clear",
+    "imageName": "code_lineup_code_clear.png",
+    "roiFront": "825,387,35,36",
+    "roiBack": "797,379,84,62",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "清空阵容码"
+  },
+  {
+    "itemName": "comfirmed_code",
+    "imageName": "code_comfirmed_code.png",
+    "roiFront": "549,449,185,54",
+    "roiBack": "520,435,242,80",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "识别阵容"
+  },
+  {
+    "itemName": "confirm",
+    "imageName": "code_confirm.png",
+    "roiFront": "1028,10,99,52",
+    "roiBack": "1011,1,132,69",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "确认"
+  },
+  {
+    "itemName": "cancel",
+    "imageName": "code_cancel.png",
+    "roiFront": "1159,10,99,52",
+    "roiBack": "1143,0,132,69",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "取消"
+  },
+  {
+    "itemName": "save_lineup",
+    "imageName": "code_save_lineup.png",
+    "roiFront": "1069,79,138,39",
+    "roiBack": "1048,58,174,80",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "保存阵容"
+  },
+  {
+    "itemName": "check_lineup_mofify",
+    "imageName": "code_check_lineup_mofify.png",
+    "roiFront": "84,19,138,39",
+    "roiBack": "66,0,174,80",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "profile": "High",
+    "description": "阵容编辑"
+  }
+]

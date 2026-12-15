@@ -1,0 +1,29 @@
+[
+  {
+    "itemName": "lineup_name_m",
+    "roiFront": "77,72,326,54",
+    "roiBack": "77,72,326,54",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "阵容名称"
+  },
+  {
+    "itemName": "lineup_name_l",
+    "roiFront": "162,150,322,38",
+    "roiBack": "162,150,322,38",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "阵容名称"
+  },
+  {
+    "itemName": "lineup_code_i",
+    "roiFront": "17,6,466,42",
+    "roiBack": "17,6,466,42",
+    "mode": "Single",
+    "method": "Default",
+    "keyword": "",
+    "description": "阵容码"
+  }
+]

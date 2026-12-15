@@ -289,5 +289,12 @@
   "draft_duel_match_wait_seconds_help": "每次匹配等待秒数，超时最多尝试三次",
   "draft_duel_round_count_help": "按大轮计数，每轮包含多个小局",
   "cooperation_script": "协同脚本",
-  "cooperation_script_help": "填对方脚本配置名，留空关闭协同"
+  "cooperation_script_help": "填对方脚本配置名，留空关闭协同",
+  "box_ap_enable": "收取体力食盒",
+  "box_ap_enable_help": "仅控制结界中的体力食盒，不影响寮奖励收取。",
+  "box_exp_enable": "收取经验酒壶",
+  "box_exp_enable_help": "仅控制结界中的经验酒壶，不影响寄养收获或寮奖励。",
+  "BatchLineupCode": "批量阵容码",
+  "AutoStory": "自动剧情",
+  "lineup_code_config": "阵容码通用设置"
 }
