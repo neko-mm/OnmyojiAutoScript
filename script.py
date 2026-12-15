@@ -55,6 +55,8 @@ class Script:
         # Failure count of tasks
         # Key: str, task name, value: int, failure count
         self.failure_record = {}
+        self._error_restart_count = 0
+        self._error_restart_pending = False
         self.last_task_runtime_outcome: dict[str, Any] | None = None
         self.task_hoarding_until: datetime | None = None
         self.task_hoarding_released = False
@@ -486,9 +488,9 @@ class Script:
             task = ""
             try:
                 # Get task
-                task = self.get_next_task()
+                task = 'Restart' if self._error_restart_pending else self.get_next_task()
                 # Skip first restart
-                if self.is_first_task and task == 'Restart':
+                if self.is_first_task and task == 'Restart' and not self._error_restart_pending:
                     logger.info('首次启动时跳过重启任务')
                     self.config.task_delay(task='Restart', success=True, server=True)
                     del_cached_property(self, 'config')
@@ -523,6 +525,8 @@ class Script:
             self.config.model.running_task = ''
             logger.info(f'任务结束：{task_display_name}')
             self.is_first_task = False
+            if task == 'Restart' and success:
+                self._error_restart_pending = False
             self.anti_ban_guard.record_active((datetime.now() - _task_start).total_seconds())
 
             # Check failures
@@ -531,14 +535,14 @@ class Script:
             failed = 0 if success else failed + 1
             # deep_set(self.failure_record, keys=task, value=failed)
             self.failure_record[task] = failed
-            if failed >= 3:
-                logger.critical(f'任务 {task} 连续失败 {failed} 次，已停止运行')
+            if failed > self.config.model.restart.restart_config.error_restart_limit:
+                logger.critical(f'任务 {task} 恢复后再次失败（已连续失败 {failed} 次），已停止运行')
                 logger.critical('请检查任务配置和错误日志；也可能是任务本身出现问题')
                 logger.critical('需要人工处理')
-                # 添加失败三次的推送通知
+                # 恢复后再次失败时停止脚本
                 self.config.notifier.push(
                     title=f'{I18n.trans_zh_cn(task)}{task}',
-                    content=f"<{self.config_name}> 任务连续失败三次，请上线查看"
+                    content=f"<{self.config_name}> 任务恢复后再次失败，脚本已停止，请上线查看"
                 )
                 # 关闭模拟器
                 if self.config.script.error.error_repeated:
@@ -555,6 +559,21 @@ class Script:
                 continue
             else:
                 break
+
+    def _request_error_restart(self, command: str) -> None:
+        """按重启任务配置限制本次脚本运行的异常重启次数，强制优先调度。"""
+        limit = self.config.model.restart.restart_config.error_restart_limit
+        if self._error_restart_count >= limit:
+            logger.critical(f'异常重启次数已达上限（{self._error_restart_count}/{limit}）：{command}，停止运行')
+            self.config.notifier.push(
+                title=f'{I18n.trans_zh_cn(command)}{command}',
+                content=f'<{self.config_name}> 异常重启次数已达上限 {limit} 次，脚本已停止，请上线查看',
+            )
+            raise SystemExit(1)
+        self._error_restart_count += 1
+        logger.warning(f'触发异常恢复重启 {self._error_restart_count}/{limit}：{command}')
+        self._error_restart_pending = True
+        self.config.task_call('Restart')
 
     def _handle_task_exception(self, e: Exception, command: str) -> bool:
         """
@@ -573,7 +592,7 @@ class Script:
         if isinstance(e, GameNotRunningError):
             logger.warning(e)
             self.exception_handler(e=e, command=command)
-            self.config.task_call('Restart')
+            self._request_error_restart(command)
             return True
 
         if isinstance(e, (GameStuckError, GameTooManyClickError)):
@@ -584,7 +603,7 @@ class Script:
             logger.warning('如果正在手动操作游戏，请先停止脚本')
             self.config.notifier.push(title=f'{I18n.trans_zh_cn(command)}{command}',
                                       content=f"<{self.config_name}> GameStuckError or GameTooManyClickError")
-            self.config.task_call('Restart')
+            self._request_error_restart(command)
             self.device.sleep(10)
             return False
 
@@ -594,7 +613,7 @@ class Script:
             self.exception_handler(e=e, command=command)
             logger.warning('游戏客户端出现无法自动处理的异常')
             logger.warning(f'正在重启 {self.device.package} 尝试恢复')
-            self.config.task_call('Restart')
+            self._request_error_restart(command)
             self.device.sleep(10)
             return False
 
@@ -613,7 +632,7 @@ class Script:
                 title=f'{I18n.trans_zh_cn(command)}{command}',
                 content=f"<{self.config_name}> GamePageUnknownError",
             )
-            self.config.task_call('Restart')
+            self._request_error_restart(command)
             self.device.sleep(10)
             return False
 
