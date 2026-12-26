@@ -120,7 +120,7 @@ class Script:
             # 用统一规则生成错误目录名, 目录格式为 <script_name>_<timestamp_ms>。
             folder_name = build_error_log_dir_name(self.config_name, int(time.time() * 1000))
             folder = f'./log/error/{folder_name}'
-            logger.warning(f'保存错误现场失败：{folder}')
+            logger.warning(f'正在保存错误现场：{folder}')
             os.mkdir(folder)
             for data in self.device.screenshot_deque:
                 image_time = datetime.strftime(data['time'], '%Y-%m-%d_%H-%M-%S-%f')
