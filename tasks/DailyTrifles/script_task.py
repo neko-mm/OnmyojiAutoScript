@@ -512,6 +512,10 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
         return True
 
     def _handle_daily_sign_popup(self):
+        if self.appear(self.I_DAILY_SIGN_MILESTONE_CONTINUE):
+            if self.appear_then_click(self.I_DAILY_SIGN_MILESTONE_CONTINUE, action=self.C_DAILY_SIGN_CLOSE, interval=1.5):
+                logger.info('每日一签：点击关闭累积签到里程碑奖励弹窗')
+            return True
         if self.appear(self.I_DAILY_SIGN_RESULT):
             if self.appear(self.I_DAILY_SIGN_RESULT_CLOSE):
                 if self.click(self.I_DAILY_SIGN_RESULT_CLOSE, interval=1.5):

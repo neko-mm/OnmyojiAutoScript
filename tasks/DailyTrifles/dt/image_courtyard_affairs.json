@@ -196,5 +196,14 @@
     "method": "Template matching",
     "threshold": 0.8,
     "description": "右上角检查是否在日常中"
+  },
+  {
+    "itemName": "daily_sign_milestone_continue",
+    "imageName": "dt_daily_sign_milestone_continue.png",
+    "roiFront": "554,679,172,31",
+    "roiBack": "520,660,240,60",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "每日一签累积签到里程碑奖励弹窗底部点击屏幕继续"
   }
 ]
