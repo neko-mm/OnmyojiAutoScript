@@ -100,6 +100,8 @@ class GeneralBattleAssets:
 	I_REWARD_SOUL_5 = RuleImage(roi_front=(266,533,97,20), roi_back=(254,163,797,396), threshold=0.8, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_reward_soul_5.png")
 	# 结算六星御魂 
 	I_REWARD_SOUL_6 = RuleImage(roi_front=(942,397,97,20), roi_back=(254,163,797,396), threshold=0.8, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_reward_soul_6.png")
+	# 周末御魂时运加成弹窗右上角关闭按钮
+	I_SOUL_FORTUNE_CLOSE = RuleImage(roi_front=(1112,128,40,40), roi_back=(1080,100,110,100), threshold=0.75, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_soul_fortune_close.png")
 	# 针对封魔的特殊 
 	I_DE_WIN = RuleImage(roi_front=(472,49,100,100), roi_back=(239,36,399,133), threshold=0.8, method="Template matching", file="./tasks/Component/GeneralBattle/gb/gb_de_win.png")
 	# description 

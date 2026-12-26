@@ -268,5 +268,14 @@
     "method": "Template matching",
     "threshold": 0.8,
     "description": "御魂溢出"
+  },
+  {
+    "itemName": "soul_fortune_close",
+    "imageName": "gb_soul_fortune_close.png",
+    "roiFront": "1112,128,40,40",
+    "roiBack": "1080,100,110,100",
+    "method": "Template matching",
+    "threshold": 0.75,
+    "description": "周末御魂时运加成弹窗右上角关闭按钮"
   }
 ]
