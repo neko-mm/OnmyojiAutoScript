@@ -582,11 +582,12 @@ class ScriptTask(GameUi, Summon, DailyTriflesAssets):
             if self.ui_reward_appear_click():
                 clear_frames = 0
                 continue
-            if self._courtyard_soul_pending:
-                if self.appear_then_click(self.I_UI_CONFIRM, interval=1) or \
-                        self.appear_then_click(self.I_UI_CONFIRM_SAMLL, interval=1):
-                    clear_frames = 0
-                    continue
+            if self.appear_then_click(self.I_UI_CONFIRM, interval=1) or \
+                    self.appear_then_click(self.I_UI_CONFIRM_SAMLL, interval=1):
+                self._courtyard_soul_pending = False
+                clear_frames = 0
+                logger.info('庭院事务：点击确认弹窗')
+                continue
             if not self._background_is_clear(reference):
                 clear_frames = 0
                 continue
